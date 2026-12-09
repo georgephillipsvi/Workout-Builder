@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Workout Builder" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Workout Builder</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #22c55e;
+      --green-dark: #16a34a;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --red: #ef4444;
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      padding: 16px 18px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 4px;
+    }
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand span {
+      color: var(--accent);
+    }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost:active {
+      opacity: 0.8;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .section-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .mode-card {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .mode-card.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .mode-icon {
+      font-size: 1.9rem;
+      margin-bottom: 6px;
+    }
+    .mode-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .mode-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .duration-display {
+      text-align: center;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .duration-display small {
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .pill {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 11px 8px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .pill.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .muscle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .muscle-chip {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .muscle-chip.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: #fff;
+    }
+    .check-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+    }
+    .muscle-chip.selected .check-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 900;
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+    }
+    .block-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .block-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    .block-meta {
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--text);
+    }
+    .ex-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      padding: 12px;
+      border-radius: 12px;
+    }
+    .ex-info {
+      flex: 1;
+    }
+    .ex-name {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+    .ex-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .badge-bw {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+    .badge-wt {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+    .btn-swap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .hiit-type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .hiit-type-card {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .hiit-type-card.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s linear;
+    }
+    .timer-hero {
+      text-align: center;
+      padding: 24px 16px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 2px solid var(--border);
+    }
+    .timer-hero.phase-work {
+      border-color: var(--green);
+    }
+    .timer-hero.phase-rest {
+      border-color: var(--amber);
+    }
+    .timer-hero.phase-roundbreak {
+      border-color: var(--purple);
+    }
+    .timer-hero.phase-ready {
+      border-color: var(--accent);
+    }
+    .phase-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .big-clock {
+      font-size: 4.2rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      margin: 8px 0;
+    }
+    .current-ex-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+    .up-next-box {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      font-size: 0.9rem;
+    }
+    .up-next-box span {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .round-check {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+    }
+    .round-check.done {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.14);
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      max-height: 78dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .swap-option {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .custom-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .custom-input-row input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app"></div>
+
+  <script>
+    // --- EXERCISE LIBRARIES ---
+    const STRENGTH_DB = {
+      "Chest": [
+        "Dumbbell Bench Press",
+        "Incline Dumbbell Press",
+        "Dumbbell Floor Press",
+        "Push-Ups",
+        "Dumbbell Flyes",
+        "Decline Push-Ups",
+        "Squeeze Press"
+      ],
+      "Triceps": [
+        "Overhead Dumbbell Extension",
+        "Dumbbell Skull Crushers",
+        "Close-Grip Dumbbell Press",
+        "Bench Dips",
+        "Dumbbell Kickbacks",
+        "Diamond Push-Ups"
+      ],
+      "Biceps": [
+        "Alternating Dumbbell Curls",
+        "Hammer Curls",
+        "Incline Dumbbell Curls",
+        "Concentration Curls",
+        "Zottman Curls",
+        "Cross-Body Hammer Curls"
+      ],
+      "Shoulders": [
+        "Dumbbell Overhead Press",
+        "Lateral Raises",
+        "Arnold Press",
+        "Rear Delt Flyes",
+        "Front Raises",
+        "Pike Push-Ups"
+      ],
+      "Upper Back": [
+        "One-Arm Dumbbell Row",
+        "Chest-Supported Dumbbell Row",
+        "Bent-Over Dumbbell Row",
+        "Dumbbell Pullover",
+        "Renegade Rows",
+        "Dumbbell Shrugs"
+      ],
+      "Lower Back": [
+        "Dumbbell Romanian Deadlift",
+        "Superman Holds",
+        "Dumbbell Good Mornings",
+        "Bird-Dog",
+        "Reverse Hyperextensions",
+        "Single-Leg RDL"
+      ],
+      "Core": [
+        "Reverse Crunches",
+        "Plank Hold",
+        "Dead Bug",
+        "Hollow Body Hold",
+        "Weighted Sit-Ups",
+        "Leg Raises"
+      ],
+      "Obliques": [
+        "Russian Twists",
+        "Side Plank",
+        "Dumbbell Side Bends",
+        "Bicycle Crunches",
+        "Woodchoppers",
+        "Heel Taps"
+      ],
+      "Glutes": [
+        "Dumbbell Hip Thrusts",
+        "Glute Bridges",
+        "Bulgarian Split Squats",
+        "Sumo Dumbbell Squats",
+        "Step-Ups",
+        "Single-Leg Glute Bridge"
+      ],
+      "Legs": [
+        "Goblet Squats",
+        "Dumbbell Walking Lunges",
+        "Reverse Lunges",
+        "Dumbbell Calf Raises",
+        "Wall Sit",
+        "Dumbbell Front Squats"
+      ]
+    };
+
+    const HIIT_BODYWEIGHT = [
+      "Burpees",
+      "Mountain Climbers",
+      "Jump Squats",
+      "High Knees",
+      "Alternating Jump Lunges",
+      "Plank Jacks",
+      "Speed Skaters",
+      "Push-Up to Shoulder Tap",
+      "Bicycle Crunches",
+      "Flutter Kicks",
+      "Squat Thrusts",
+      "Bear Crawl"
+    ];
+
+    const HIIT_WEIGHTED = [
+      "Dumbbell Thrusters",
+      "Dumbbell Swings",
+      "Renegade Rows",
+      "Dumbbell Snatches",
+      "Weighted Squat to Press",
+      "Dumbbell Clean & Press",
+      "Weighted Reverse Lunges",
+      "Dumbbell Devil Press",
+      "Weighted Russian Twists",
+      "Dumbbell High Pulls",
+      "Farmers March",
+      "Weighted Step-Ups"
+    ];
+
+    // --- WEB AUDIO SYNTHESIZER (NO EXTERNAL FILES NEEDED) ---
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, durationMs, type = "sine", gainVal = 0.28) {
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + durationMs / 1000);
+      } catch (e) {}
+    }
+
+    function playCountdownBeep(secondsLeft) {
+      if (secondsLeft <= 3 && secondsLeft >= 1) {
+        playTone(660, 140, "triangle", 0.32);
+      }
+    }
+
+    function playTransitionChime() {
+      playTone(980, 260, "sine", 0.35);
+    }
+
+    // --- STATE ---
+    const state = {
+      screen: "home", // home | strength-select | strength-preview | strength-active | hiit-type | hiit-preview | hiit-active | complete
+      mode: "strength", // strength | hiit
+      duration: 30, // 10..90
+      selectedMuscles: ["Chest", "Upper Back", "Core"],
+      strengthBlocks: [],
+      strengthActive: {
+        readyCountdown: 5,
+        elapsedSec: 0,
+        targetSec: 1800,
+        currentBlockIdx: 0,
+        completedRounds: {},
+        restRemaining: 0,
+        paused: false
+      },
+      hiitType: "mixed", // bodyweight | weighted | mixed
+      workSec: 40,
+      restSec: 20,
+      roundBreakSec: 30, // 0..60 step 10
+      hiitExercises: [], // { name, type: 'bodyweight'|'weighted' }
+      hiitRounds: 3,
+      hiitActive: {
+        readyCountdown: 5,
+        schedule: [], // [{ phase: 'work'|'rest'|'roundbreak', duration, name, type, round, roundTotal, exIndex, exTotal }]
+        stepIdx: 0,
+        stepRemaining: 0,
+        totalElapsed: 0,
+        totalDuration: 0,
+        paused: false
+      },
+      swapModal: null // { context: 'strength'|'hiit', blockIdx, exIdx, muscleOrType }
+    };
+
+    let activeInterval = null;
+
+    function clearTicker() {
+      if (activeInterval) {
+        clearInterval(activeInterval);
+        activeInterval = null;
+      }
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    // --- STRENGTH GENERATOR ---
+    function generateStrengthWorkout() {
+      const muscles = state.selectedMuscles.length ? state.selectedMuscles : ["Chest", "Upper Back", "Core"];
+      const blocks = [];
+      let pool = [];
+
+      // Ensure every selected muscle is represented at least once
+      muscles.forEach((m) => {
+        const list = STRENGTH_DB[m] || ["Dumbbell Press"];
+        const pick = list[Math.floor(Math.random() * list.length)];
+        pool.push({ muscle: m, name: pick });
+      });
+
+      // Scale total exercises to match duration nicely
+      const desiredExercises = Math.max(
+        pool.length,
+        Math.min(12, Math.round(state.duration / 6))
+      );
+      let idx = 0;
+      while (pool.length < desiredExercises) {
+        const m = muscles[idx % muscles.length];
+        const list = STRENGTH_DB[m] || ["Dumbbell Press"];
+        const unused = list.filter((x) => !pool.some((p) => p.name === x));
+        const pick = unused.length
+          ? unused[Math.floor(Math.random() * unused.length)]
+          : list[Math.floor(Math.random() * list.length)];
+        pool.push({ muscle: m, name: pick });
+        idx++;
+      }
+
+      // Group into blocks of 2 to 3 exercises
+      let i = 0;
+      while (i < pool.length) {
+        const remaining = pool.length - i;
+        let size = 3;
+        if (remaining === 4 || remaining === 2) size = 2;
+        else if (remaining === 1 && blocks.length > 0) {
+          blocks[blocks.length - 1].exercises.push(pool[i]);
+          break;
+        }
+        blocks.push({
+          exercises: pool.slice(i, i + size),
+          rounds: state.duration <= 20 ? 3 : 4,
+          reps: state.duration <= 20 ? "10–12 reps" : "10–15 reps"
+        });
+        i += size;
+      }
+
+      // Adjust rounds if duration is long
+      if (state.duration >= 60) {
+        blocks.forEach((b) => (b.rounds = 4));
+      }
+
+      state.strengthBlocks = blocks;
+    }
+
+    // --- HIIT GENERATOR ---
+    function generateHiitWorkout() {
+      const count = 6; // 6 exercises per round
+      const list = [];
+      const bwPool = [...HIIT_BODYWEIGHT].sort(() => Math.random() - 0.5);
+      const wtPool = [...HIIT_WEIGHTED].sort(() => Math.random() - 0.5);
+
+      for (let i = 0; i < count; i++) {
+        if (state.hiitType === "bodyweight") {
+          list.push({ name: bwPool[i % bwPool.length], type: "bodyweight" });
+        } else if (state.hiitType === "weighted") {
+          list.push({ name: wtPool[i % wtPool.length], type: "weighted" });
+        } else {
+          // Mixed ~50/50 alternating weighted & bodyweight
+          if (i % 2 === 0) {
+            list.push({ name: wtPool[Math.floor(i / 2) % wtPool.length], type: "weighted" });
+          } else {
+            list.push({ name: bwPool[Math.floor(i / 2) % bwPool.length], type: "bodyweight" });
+          }
+        }
+      }
+      state.hiitExercises = list;
+      recalcHiitRounds();
+    }
+
+    function recalcHiitRounds() {
+      const exCount = state.hiitExercises.length || 6;
+      const singleRoundSec =
+        exCount * state.workSec +
+        Math.max(0, exCount - 1) * state.restSec +
+        state.roundBreakSec;
+      const targetSec = state.duration * 60;
+      // Allow total duration to be slightly greater than target so rounds complete cleanly
+      let rounds = Math.max(1, Math.round(targetSec / singleRoundSec));
+      if (rounds * singleRoundSec < targetSec - 90) {
+        rounds += 1;
+      }
+      state.hiitRounds = rounds;
+    }
+
+    function getHiitMetrics() {
+      const exCount = state.hiitExercises.length;
+      const rounds = state.hiitRounds;
+      const totalWork = rounds * exCount * state.workSec;
+      const totalExRest = rounds * Math.max(0, exCount - 1) * state.restSec;
+      const totalRoundBreak = Math.max(0, rounds - 1) * state.roundBreakSec;
+      const totalSec = totalWork + totalExRest + totalRoundBreak;
+      return { totalWork, totalExRest, totalRoundBreak, totalSec };
+    }
+
+    function buildHiitSchedule() {
+      const sched = [];
+      const exCount = state.hiitExercises.length;
+      for (let r = 1; r <= state.hiitRounds; r++) {
+        for (let i = 0; i < exCount; i++) {
+          const ex = state.hiitExercises[i];
+          sched.push({
+            phase: "work",
+            duration: state.workSec,
+            name: ex.name,
+            type: ex.type,
+            round: r,
+            roundTotal: state.hiitRounds,
+            exIndex: i + 1,
+            exTotal: exCount
+          });
+          if (i < exCount - 1 && state.restSec > 0) {
+            sched.push({
+              phase: "rest",
+              duration: state.restSec,
+              name: "Rest",
+              type: null,
+              round: r,
+              roundTotal: state.hiitRounds,
+              exIndex: i + 1,
+              exTotal: exCount
+            });
+          }
+        }
+        if (r < state.hiitRounds && state.roundBreakSec > 0) {
+          sched.push({
+            phase: "roundbreak",
+            duration: state.roundBreakSec,
+            name: "Extended Round Break",
+            type: null,
+            round: r,
+            roundTotal: state.hiitRounds,
+            exIndex: exCount,
+            exTotal: exCount
+          });
+        }
+      }
+      return sched;
+    }
+
+    // --- START WORKOUTS ---
+    function startStrengthWorkout() {
+      ensureAudio();
+      clearTicker();
+      state.strengthActive = {
+        readyCountdown: 5,
+        elapsedSec: 0,
+        targetSec: state.duration * 60,
+        currentBlockIdx: 0,
+        completedRounds: {},
+        restRemaining: 0,
+        paused: false
+      };
+      state.screen = "strength-active";
+      render();
+      startStrengthTicker();
+    }
+
+    function startStrengthTicker() {
+      clearTicker();
+      activeInterval = setInterval(() => {
+        const sa = state.strengthActive;
+        if (sa.paused) return;
+
+        if (sa.readyCountdown > 0) {
+          sa.readyCountdown -= 1;
+          if (sa.readyCountdown > 0) {
+            playCountdownBeep(sa.readyCountdown);
+            const el = document.getElementById("ready-clock");
+            if (el) el.textContent = sa.readyCountdown;
+          } else {
+            playTransitionChime();
+            render();
+          }
+          return;
+        }
+
+        sa.elapsedSec += 1;
+        const clockEl = document.getElementById("str-elapsed");
+        if (clockEl) clockEl.textContent = formatMMSS(sa.elapsedSec);
+
+        const pct = Math.min(100, (sa.elapsedSec / sa.targetSec) * 100);
+        const barEl = document.getElementById("str-progress");
+        if (barEl) barEl.style.width = `${pct}%`;
+
+        if (sa.restRemaining > 0) {
+          sa.restRemaining -= 1;
+          if (sa.restRemaining > 0) {
+            playCountdownBeep(sa.restRemaining);
+            const restEl = document.getElementById("str-rest-clock");
+            if (restEl) restEl.textContent = `${sa.restRemaining}s`;
+          } else {
+            playTransitionChime();
+            render();
+          }
+        }
+      }, 1000);
+    }
+
+    function startHiitWorkout() {
+      ensureAudio();
+      clearTicker();
+      const schedule = buildHiitSchedule();
+      const totalDuration = schedule.reduce((acc, s) => acc + s.duration, 0);
+      state.hiitActive = {
+        readyCountdown: 5,
+        schedule,
+        stepIdx: 0,
+        stepRemaining: schedule[0] ? schedule[0].duration : 0,
+        totalElapsed: 0,
+        totalDuration,
+        paused: false
+      };
+      state.screen = "hiit-active";
+      render();
+      startHiitTicker();
+    }
+
+    function startHiitTicker() {
+      clearTicker();
+      activeInterval = setInterval(() => {
+        const ha = state.hiitActive;
+        if (ha.paused) return;
+
+        if (ha.readyCountdown > 0) {
+          ha.readyCountdown -= 1;
+          if (ha.readyCountdown > 0) {
+            playCountdownBeep(ha.readyCountdown);
+            const el = document.getElementById("ready-clock");
+            if (el) el.textContent = ha.readyCountdown;
+          } else {
+            playTransitionChime();
+            render();
+          }
+          return;
+        }
+
+        ha.totalElapsed += 1;
+        ha.stepRemaining -= 1;
+
+        if (ha.stepRemaining > 0) {
+          playCountdownBeep(ha.stepRemaining);
+          const clockEl = document.getElementById("hiit-clock");
+          if (clockEl) clockEl.textContent = formatMMSS(ha.stepRemaining);
+
+          const elapEl = document.getElementById("hiit-elapsed");
+          if (elapEl) elapEl.textContent = formatMMSS(ha.totalElapsed);
+
+          const pct = Math.min(100, (ha.totalElapsed / Math.max(1, ha.totalDuration)) * 100);
+          const barEl = document.getElementById("hiit-progress");
+          if (barEl) barEl.style.width = `${pct}%`;
+        } else {
+          playTransitionChime();
+          if (ha.stepIdx + 1 < ha.schedule.length) {
+            ha.stepIdx += 1;
+            ha.stepRemaining = ha.schedule[ha.stepIdx].duration;
+            render();
+          } else {
+            clearTicker();
+            state.screen = "complete";
+            render();
+          }
+        }
+      }, 1000);
+    }
+
+    // --- RENDERING ---
+    function render() {
+      const app = document.getElementById("app");
+      if (state.screen === "home") app.innerHTML = renderHome();
+      else if (state.screen === "strength-select") app.innerHTML = renderStrengthSelect();
+      else if (state.screen === "strength-preview") app.innerHTML = renderStrengthPreview();
+      else if (state.screen === "strength-active") app.innerHTML = renderStrengthActive();
+      else if (state.screen === "hiit-type") app.innerHTML = renderHiitType();
+      else if (state.screen === "hiit-preview") app.innerHTML = renderHiitPreview();
+      else if (state.screen === "hiit-active") app.innerHTML = renderHiitActive();
+      else if (state.screen === "complete") app.innerHTML = renderComplete();
+
+      if (state.swapModal) {
+        app.innerHTML += renderSwapModal();
+      }
+    }
+
+    function renderHome() {
+      const durations = [10, 20, 30, 40, 50, 60, 70, 80, 90];
+      return `
+        <header>
+          <div class="brand">⚡ <span>Workout</span> Builder</div>
+        </header>
+
+        <div class="card">
+          <div class="section-title">1. Choose Workout Style</div>
+          <div class="mode-grid">
+            <div class="mode-card ${state.mode === "strength" ? "selected" : ""}" onclick="selectMode('strength')">
+              <div class="mode-icon">🏋️</div>
+              <div class="mode-name">Strength</div>
+              <div class="mode-desc">Target muscles in 2–3 exercise blocks</div>
+            </div>
+            <div class="mode-card ${state.mode === "hiit" ? "selected" : ""}" onclick="selectMode('hiit')">
+              <div class="mode-icon">🔥</div>
+              <div class="mode-name">HIIT</div>
+              <div class="mode-desc">Timed intervals & audio countdowns</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">2. Workout Duration</div>
+          <div class="duration-display">${state.duration} <small>min</small></div>
+          <div class="pill-grid">
+            ${durations
+              .map(
+                (d) => `
+              <button class="pill ${state.duration === d ? "selected" : ""}" onclick="selectDuration(${d})">
+                ${d} min
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="proceedFromHome()">
+          Continue →
+        </button>
+      `;
+    }
+
+    function renderStrengthSelect() {
+      const allMuscles = Object.keys(STRENGTH_DB);
+      return `
+        <header>
+          <button class="btn-ghost" onclick="goHome()">← Home</button>
+          <div style="font-weight:700;color:var(--text-muted);">${state.duration} min Strength</div>
+        </header>
+
+        <div class="card">
+          <div class="section-title">Select Muscle Groups</div>
+          <div class="muscle-grid">
+            ${allMuscles
+              .map((m) => {
+                const isSel = state.selectedMuscles.includes(m);
+                return `
+                  <div class="muscle-chip ${isSel ? "selected" : ""}" onclick="toggleMuscle('${m}')">
+                    <span>${m}</span>
+                    <span class="check-dot">${isSel ? "✓" : ""}</span>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+
+        <button class="btn-primary" ${state.selectedMuscles.length === 0 ? "disabled" : ""} onclick="buildStrength()">
+          Build Strength Workout (${state.selectedMuscles.length})
+        </button>
+      `;
+    }
+
+    function renderStrengthPreview() {
+      return `
+        <header>
+          <button class="btn-ghost" onclick="state.screen='strength-select';render()">← Muscles</button>
+          <div style="font-weight:700;color:var(--accent);">${state.duration} Min Plan</div>
+        </header>
+
+        ${state.strengthBlocks
+          .map(
+            (blk, bIdx) => `
+          <div class="block-card">
+            <div class="block-header">
+              <div class="block-title">Block ${bIdx + 1} (${blk.exercises.length} Exercises)</div>
+              <div class="block-meta">${blk.rounds} Rounds · ${blk.reps}</div>
+            </div>
+            ${blk.exercises
+              .map(
+                (ex, eIdx) => `
+              <div class="ex-row">
+                <div class="ex-info">
+                  <div class="ex-name">${ex.name}</div>
+                  <div class="ex-sub">${ex.muscle} · ${blk.reps}</div>
+                </div>
+                <button class="btn-swap" onclick="openStrengthSwap(${bIdx}, ${eIdx})">Swap</button>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        `
+          )
+          .join("")}
+
+        <button class="btn-primary btn-green" onclick="startStrengthWorkout()">
+          Start Workout
+        </button>
+      `;
+    }
+
+    function renderStrengthActive() {
+      const sa = state.strengthActive;
+      const firstEx = state.strengthBlocks[0]?.exercises[0]?.name || "First Exercise";
+
+      if (sa.readyCountdown > 0) {
+        return `
+          <header>
+            <button class="btn-ghost" onclick="quitWorkout()">✕ Cancel</button>
+            <div style="font-weight:700;color:var(--text-muted);">Strength · ${state.duration} min</div>
+          </header>
+          <div class="timer-hero phase-ready">
+            <div class="phase-label" style="color:var(--accent);">Get Ready</div>
+            <div class="big-clock" id="ready-clock">${sa.readyCountdown}</div>
+            <div class="up-next-box">
+              <span>First Up — Block 1</span>
+              <strong>${firstEx}</strong>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="skipReadyCountdown('strength')">Start Immediately</button>
+        `;
+      }
+
+      const pct = Math.min(100, (sa.elapsedSec / sa.targetSec) * 100);
+      const blk = state.strengthBlocks[sa.currentBlockIdx];
+      const doneCount = sa.completedRounds[sa.currentBlockIdx] || 0;
+
+      return `
+        <header>
+          <button class="btn-ghost" onclick="quitWorkout()">✕ End</button>
+          <div style="font-weight:800;font-variant-numeric:tabular-nums;" id="str-elapsed">${formatMMSS(sa.elapsedSec)}</div>
+          <div style="font-size:0.85rem;color:var(--text-muted);">Target ${state.duration}:00</div>
+        </header>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="str-progress" style="width:${pct}%"></div>
+        </div>
+
+        ${
+          sa.restRemaining > 0
+            ? `
+          <div class="timer-hero phase-rest">
+            <div class="phase-label" style="color:var(--amber);">Rest Between Rounds</div>
+            <div class="big-clock" id="str-rest-clock">${sa.restRemaining}s</div>
+            <button class="btn-ghost" style="margin-top:8px;" onclick="state.strengthActive.restRemaining=0;render()">Skip Rest</button>
+          </div>
+        `
+            : ""
+        }
+
+        <div class="block-card">
+          <div class="block-header">
+            <div class="block-title">Block ${sa.currentBlockIdx + 1} of ${state.strengthBlocks.length}</div>
+            <div class="block-meta">${blk.rounds} Rounds · ${blk.reps}</div>
+          </div>
+          ${blk.exercises
+            .map(
+              (ex) => `
+            <div class="ex-row">
+              <div class="ex-info">
+                <div class="ex-name">${ex.name}</div>
+                <div class="ex-sub">${ex.muscle} · ${blk.reps}</div>
+              </div>
+            </div>
+          `
+            )
+            .join("")}
+
+          <div class="section-title" style="margin-top:6px;margin-bottom:2px;">Track Rounds</div>
+          ${Array.from({ length: blk.rounds })
+            .map((_, rIdx) => {
+              const isDone = rIdx < doneCount;
+              return `
+                <div class="round-check ${isDone ? "done" : ""}" onclick="toggleStrengthRound(${rIdx})">
+                  <span style="font-weight:700;">Round ${rIdx + 1}</span>
+                  <span style="font-weight:800;color:${isDone ? "var(--green)" : "var(--text-muted)"};">
+                    ${isDone ? "✓ Complete" : "Tap when done"}
+                  </span>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+
+        <div class="controls-row">
+          <button class="btn-ghost" ${sa.currentBlockIdx === 0 ? "disabled" : ""} onclick="changeStrengthBlock(-1)">
+            ← Prev Block
+          </button>
+          ${
+            sa.currentBlockIdx < state.strengthBlocks.length - 1
+              ? `<button class="btn-primary" onclick="changeStrengthBlock(1)">Next Block →</button>`
+              : `<button class="btn-primary btn-green" onclick="finishWorkout()">Finish Workout ✓</button>`
+          }
+        </div>
+      `;
+    }
+
+    function renderHiitType() {
+      return `
+        <header>
+          <button class="btn-ghost" onclick="goHome()">← Home</button>
+          <div style="font-weight:700;color:var(--text-muted);">${state.duration} min HIIT</div>
+        </header>
+
+        <div class="card">
+          <div class="section-title">Select Equipment Style</div>
+          <div class="hiit-type-grid">
+            <div class="hiit-type-card ${state.hiitType === "bodyweight" ? "selected" : ""}" onclick="chooseHiitType('bodyweight')">
+              <div style="font-size:1.7rem;margin-bottom:6px;">🏃</div>
+              <div style="font-weight:800;font-size:0.95rem;">Bodyweight</div>
+              <div style="font-size:0.74rem;color:var(--text-muted);margin-top:4px;">No gear needed</div>
+            </div>
+            <div class="hiit-type-card ${state.hiitType === "weighted" ? "selected" : ""}" onclick="chooseHiitType('weighted')">
+              <div style="font-size:1.7rem;margin-bottom:6px;">🏋️</div>
+              <div style="font-weight:800;font-size:0.95rem;">Weighted</div>
+              <div style="font-size:0.74rem;color:var(--text-muted);margin-top:4px;">Dumbbell moves</div>
+            </div>
+            <div class="hiit-type-card ${state.hiitType === "mixed" ? "selected" : ""}" onclick="chooseHiitType('mixed')">
+              <div style="font-size:1.7rem;margin-bottom:6px;">⚡</div>
+              <div style="font-weight:800;font-size:0.95rem;">Mixed</div>
+              <div style="font-size:0.74rem;color:var(--text-muted);margin-top:4px;">~50/50 blend</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="buildHiit()">
+          Preview HIIT Circuit →
+        </button>
+      `;
+    }
+
+    function renderHiitPreview() {
+      const breakOptions = [0, 10, 20, 30, 40, 50, 60];
+      const metrics = getHiitMetrics();
+      const expectedMin = Math.floor(metrics.totalSec / 60);
+      const expectedRemSec = metrics.totalSec % 60;
+
+      return `
+        <header>
+          <button class="btn-ghost" onclick="state.screen='hiit-type';render()">← Style</button>
+          <div style="font-weight:700;color:var(--accent);text-transform:capitalize;">${state.hiitType} HIIT</div>
+        </header>
+
+        <div class="card">
+          <div class="section-title">Work / Rest Intervals</div>
+          <div class="pill-grid">
+            <button class="pill ${state.workSec === 30 && state.restSec === 15 ? "selected" : ""}" onclick="setWorkRest(30,15)">30s / 15s</button>
+            <button class="pill ${state.workSec === 40 && state.restSec === 20 ? "selected" : ""}" onclick="setWorkRest(40,20)">40s / 20s</button>
+            <button class="pill ${state.workSec === 45 && state.restSec === 15 ? "selected" : ""}" onclick="setWorkRest(45,15)">45s / 15s</button>
+          </div>
+
+          <div class="section-title" style="margin-top:16px;">Extended Break Between Rounds</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+            ${breakOptions
+              .map(
+                (b) => `
+              <button class="pill ${state.roundBreakSec === b ? "selected" : ""}" onclick="setRoundBreak(${b})">
+                ${b}s
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+
+          <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+            <div class="summary-row">
+              <span style="color:var(--text-muted);">Expected Total Duration</span>
+              <strong style="color:var(--accent);font-size:1.05rem;">
+                ${expectedMin}m ${expectedRemSec > 0 ? expectedRemSec + "s" : ""} (${state.hiitRounds} Rounds)
+              </strong>
+            </div>
+            <div class="summary-row">
+              <span style="color:var(--text-muted);">Active Work / Exercise Rest</span>
+              <span>${Math.round(metrics.totalWork / 60)}m work · ${Math.round(metrics.totalExRest / 60)}m rest</span>
+            </div>
+            <div class="summary-row">
+              <span style="color:var(--text-muted);">Round Breaks (${Math.max(0, state.hiitRounds - 1)} × ${state.roundBreakSec}s)</span>
+              <span>${metrics.totalRoundBreak}s total</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="block-card">
+          <div class="block-header">
+            <div class="block-title">Circuit Exercises (${state.hiitExercises.length})</div>
+            <div class="block-meta">${state.hiitRounds} Rounds</div>
+          </div>
+          ${state.hiitExercises
+            .map(
+              (ex, idx) => `
+            <div class="ex-row">
+              <div class="ex-info">
+                <div class="ex-name">${idx + 1}. ${ex.name}</div>
+                <div class="ex-sub">
+                  <span class="badge ${ex.type === "weighted" ? "badge-wt" : "badge-bw"}">${ex.type}</span>
+                  <span>${state.workSec}s work / ${state.restSec}s rest</span>
+                </div>
+              </div>
+              <button class="btn-swap" onclick="openHiitSwap(${idx})">Swap</button>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+
+        <button class="btn-primary btn-green" onclick="startHiitWorkout()">
+          Start HIIT Workout
+        </button>
+      `;
+    }
+
+    function renderHiitActive() {
+      const ha = state.hiitActive;
+      const firstStep = ha.schedule[0];
+
+      if (ha.readyCountdown > 0) {
+        return `
+          <header>
+            <button class="btn-ghost" onclick="quitWorkout()">✕ Cancel</button>
+            <div style="font-weight:700;color:var(--text-muted);">HIIT Setup</div>
+          </header>
+          <div class="timer-hero phase-ready">
+            <div class="phase-label" style="color:var(--accent);">Get Ready</div>
+            <div class="big-clock" id="ready-clock">${ha.readyCountdown}</div>
+            <div class="up-next-box">
+              <span>First Exercise (Round 1 of ${state.hiitRounds})</span>
+              <strong>${firstStep ? firstStep.name : ""}</strong>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="skipReadyCountdown('hiit')">Start Immediately</button>
+        `;
+      }
+
+      const cur = ha.schedule[ha.stepIdx];
+      const nextStep = ha.schedule[ha.stepIdx + 1];
+      let upNextText = "Workout Complete! 🎉";
+      if (nextStep) {
+        if (nextStep.phase === "work") {
+          upNextText = `${nextStep.name} (${nextStep.type === "weighted" ? "Weighted" : "Bodyweight"})`;
+        } else if (nextStep.phase === "rest") {
+          const afterRest = ha.schedule[ha.stepIdx + 2];
+          upNextText = afterRest ? `Rest → ${afterRest.name}` : "Rest";
+        } else if (nextStep.phase === "roundbreak") {
+          const nextRoundEx = ha.schedule[ha.stepIdx + 2];
+          upNextText = nextRoundEx
+            ? `Round Break (${state.roundBreakSec}s) → Round ${nextRoundEx.round}: ${nextRoundEx.name}`
+            : `Extended Round Break (${state.roundBreakSec}s)`;
+        }
+      }
+
+      const phaseClass =
+        cur.phase === "work"
+          ? "phase-work"
+          : cur.phase === "roundbreak"
+          ? "phase-roundbreak"
+          : "phase-rest";
+      const phaseColor =
+        cur.phase === "work"
+          ? "var(--green)"
+          : cur.phase === "roundbreak"
+          ? "var(--purple)"
+          : "var(--amber)";
+      const phaseLabel =
+        cur.phase === "work"
+          ? `WORK · EXERCISE ${cur.exIndex}/${cur.exTotal}`
+          : cur.phase === "roundbreak"
+          ? `EXTENDED ROUND BREAK`
+          : `REST`;
+
+      const pct = Math.min(100, (ha.totalElapsed / Math.max(1, ha.totalDuration)) * 100);
+
+      return `
+        <header>
+          <button class="btn-ghost" onclick="quitWorkout()">✕ End</button>
+          <div style="font-weight:800;">Round ${cur.round} of ${cur.roundTotal}</div>
+          <div style="font-size:0.85rem;color:var(--text-muted);font-variant-numeric:tabular-nums;" id="hiit-elapsed">${formatMMSS(ha.totalElapsed)}</div>
+        </header>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="hiit-progress" style="width:${pct}%"></div>
+        </div>
+
+        <div class="timer-hero ${phaseClass}">
+          <div class="phase-label" style="color:${phaseColor};">${phaseLabel}</div>
+          <div class="big-clock" id="hiit-clock">${formatMMSS(ha.stepRemaining)}</div>
+          <div class="current-ex-title">${cur.name}</div>
+          ${
+            cur.type
+              ? `<div style="margin-top:6px;"><span class="badge ${cur.type === "weighted" ? "badge-wt" : "badge-bw"}">${cur.type}</span></div>`
+              : ""
+          }
+          <div class="up-next-box">
+            <span>Up Next</span>
+            <strong>${upNextText}</strong>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button class="btn-ghost" onclick="toggleHiitPause()">
+            ${ha.paused ? "▶ Resume" : "❚❚ Pause"}
+          </button>
+          <button class="btn-ghost" onclick="skipHiitStep()">
+            Skip Interval →
+          </button>
+        </div>
+      `;
+    }
+
+    function renderComplete() {
+      return `
+        <div class="card" style="text-align:center;padding:32px 20px;">
+          <div style="font-size:3rem;margin-bottom:10px;">🏆</div>
+          <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:8px;">Workout Complete!</h2>
+          <p style="color:var(--text-muted);margin-bottom:20px;">Great job finishing your ${state.mode.toUpperCase()} session.</p>
+          <button class="btn-primary" onclick="goHome()">Back to Home</button>
+        </div>
+      `;
+    }
+
+    function renderSwapModal() {
+      const m = state.swapModal;
+      let options = [];
+      let title = "Swap Exercise";
+      if (m.context === "strength") {
+        const ex = state.strengthBlocks[m.blockIdx].exercises[m.exIdx];
+        title = `Swap ${ex.muscle} Exercise`;
+        options = STRENGTH_DB[ex.muscle] || [];
+      } else {
+        title = "Swap HIIT Exercise";
+        if (state.hiitType === "bodyweight") options = HIIT_BODYWEIGHT;
+        else if (state.hiitType === "weighted") options = HIIT_WEIGHTED;
+        else options = [...HIIT_WEIGHTED, ...HIIT_BODYWEIGHT];
+      }
+
+      return `
+        <div class="modal-backdrop" onclick="closeSwapModal(event)">
+          <div class="modal-sheet" onclick="event.stopPropagation()">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${title}</strong>
+              <button class="btn-ghost" onclick="state.swapModal=null;render()">✕</button>
+            </div>
+            ${options
+              .map((opt) => {
+                const isWt = HIIT_WEIGHTED.includes(opt);
+                return `
+                  <button class="swap-option" onclick="applySwap('${opt.replace(/'/g, "\'")}', '${isWt ? "weighted" : "bodyweight"}')">
+                    <span>${opt}</span>
+                    ${
+                      m.context === "hiit"
+                        ? `<span class="badge ${isWt ? "badge-wt" : "badge-bw"}">${isWt ? "weighted" : "bodyweight"}</span>`
+                        : ""
+                    }
+                  </button>
+                `;
+              })
+              .join("")}
+            <div class="custom-input-row">
+              <input id="custom-ex-input" type="text" placeholder="Or type custom exercise..." />
+              <button class="btn-primary" style="width:auto;padding:10px 14px;" onclick="applyCustomSwap()">Use</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- ACTIONS ---
+    function selectMode(m) {
+      state.mode = m;
+      render();
+    }
+    function selectDuration(d) {
+      state.duration = d;
+      render();
+    }
+    function proceedFromHome() {
+      ensureAudio();
+      if (state.mode === "strength") state.screen = "strength-select";
+      else state.screen = "hiit-type";
+      render();
+    }
+    function goHome() {
+      clearTicker();
+      state.screen = "home";
+      render();
+    }
+    function toggleMuscle(m) {
+      const idx = state.selectedMuscles.indexOf(m);
+      if (idx >= 0) state.selectedMuscles.splice(idx, 1);
+      else state.selectedMuscles.push(m);
+      render();
+    }
+    function buildStrength() {
+      generateStrengthWorkout();
+      state.screen = "strength-preview";
+      render();
+    }
+    function chooseHiitType(t) {
+      state.hiitType = t;
+      render();
+    }
+    function buildHiit() {
+      generateHiitWorkout();
+      state.screen = "hiit-preview";
+      render();
+    }
+    function setWorkRest(w, r) {
+      state.workSec = w;
+      state.restSec = r;
+      recalcHiitRounds();
+      render();
+    }
+    function setRoundBreak(b) {
+      state.roundBreakSec = b;
+      recalcHiitRounds();
+      render();
+    }
+    function openStrengthSwap(bIdx, eIdx) {
+      state.swapModal = { context: "strength", blockIdx: bIdx, exIdx: eIdx };
+      render();
+    }
+    function openHiitSwap(eIdx) {
+      state.swapModal = { context: "hiit", exIdx: eIdx };
+      render();
+    }
+    function closeSwapModal(e) {
+      if (e.target.classList.contains("modal-backdrop")) {
+        state.swapModal = null;
+        render();
+      }
+    }
+    function applySwap(newName, eqType) {
+      const m = state.swapModal;
+      if (!m) return;
+      if (m.context === "strength") {
+        state.strengthBlocks[m.blockIdx].exercises[m.exIdx].name = newName;
+      } else {
+        state.hiitExercises[m.exIdx] = { name: newName, type: eqType };
+      }
+      state.swapModal = null;
+      render();
+    }
+    function applyCustomSwap() {
+      const inp = document.getElementById("custom-ex-input");
+      const val = inp ? inp.value.trim() : "";
+      if (!val) return;
+      applySwap(val, state.hiitType === "weighted" ? "weighted" : "bodyweight");
+    }
+    function skipReadyCountdown(kind) {
+      playTransitionChime();
+      if (kind === "strength") state.strengthActive.readyCountdown = 0;
+      else state.hiitActive.readyCountdown = 0;
+      render();
+    }
+    function toggleStrengthRound(rIdx) {
+      const sa = state.strengthActive;
+      const cur = sa.completedRounds[sa.currentBlockIdx] || 0;
+      const blk = state.strengthBlocks[sa.currentBlockIdx];
+      if (rIdx + 1 === cur) {
+        sa.completedRounds[sa.currentBlockIdx] = rIdx;
+      } else {
+        sa.completedRounds[sa.currentBlockIdx] = rIdx + 1;
+        if (rIdx + 1 < blk.rounds) {
+          sa.restRemaining = 45;
+        }
+      }
+      render();
+    }
+    function changeStrengthBlock(delta) {
+      const next = state.strengthActive.currentBlockIdx + delta;
+      if (next >= 0 && next < state.strengthBlocks.length) {
+        state.strengthActive.currentBlockIdx = next;
+        state.strengthActive.restRemaining = 0;
+        render();
+      }
+    }
+    function toggleHiitPause() {
+      state.hiitActive.paused = !state.hiitActive.paused;
+      render();
+    }
+    function skipHiitStep() {
+      const ha = state.hiitActive;
+      if (ha.stepIdx + 1 < ha.schedule.length) {
+        ha.stepIdx += 1;
+        ha.stepRemaining = ha.schedule[ha.stepIdx].duration;
+        render();
+      } else {
+        clearTicker();
+        state.screen = "complete";
+        render();
+      }
+    }
+    function quitWorkout() {
+      clearTicker();
+      state.screen = "home";
+      render();
+    }
+    function finishWorkout() {
+      clearTicker();
+      state.screen = "complete";
+      render();
+    }
+
+    // Initial mount
+    render();
+  </script>
+</body>
+</html>
